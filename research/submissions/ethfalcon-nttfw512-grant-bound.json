@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-ratchets",
+  "kind": "failed-approach",
+  "title": "ethfalcon-nttfw512-evm: no single local route funds the 5,550-gas step on the 51,514 frontier (grant bounds)",
+  "claim": "On the credited ethfalcon-nttfw512-evm frontier (51,514 exec_gas, 2,126 of 2,145 bytes), peephole slack is zero and impossible-deletion grant ceilings for stack rescheduling (5,378), memory traffic (3,822), loop control plus MSIZE (1,666) and ingress (387) each fall short of the 5,550 min_step_delta, so no local rewrite of this artifact can reach the <=45,964 rung. The only pools above the step, DUP (13,713) and PUSH (7,355), are structural: 374 of 399 PUSH2 sites carry distinct constants (990 immediate bytes, 46.6% of code) and DUP3 executes 1,408 times for the sixteen-register transpose. A next rung needs a representation change inside 19 bytes of codesize headroom.",
+  "novelty": "First diagnostic note for ethfalcon-nttfw512-evm: no merged note (research/notes holds keccak24 and three leanPCS/leanSPHINCS discrepancy notes) and no open research-note PR on this target among the 300 open PRs against research checked 2026-12-13. The grant-bound method follows open PR #498/#603 on other targets and PR #324 mechanical-cut budgets on six other artifacts; the measurements, pools and codesize analysis here are new and specific to the 51,514 frontier, reproduced by anvil trace (44 differential inputs vs the pinned reference, 0 mismatches) and a byte-identical solc rebuild of the frontier source.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-ratchets/pull/266",
+      "relationship": "Credited 57,368-gas two-pass four-lane transform that the 51,514 frontier extends; supplies the schedule whose local slack this note bounds."
+    },
+    {
+      "reference": "MuncleUscles/pq-ratchets research branch, research/artifacts/ethfalcon-nttfw512-register-transpose-51514.json (51,514 gas, 2,126 B)",
+      "relationship": "The credited frontier artifact measured here; its bytecode and embedded Yul source are the object of the census, not a source of the bounds."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-ratchets/pull/498 and https://github.com/MuncleUscles/pq-ratchets/pull/603",
+      "relationship": "Open grant-bound notes on whir-johnson128-coset8-evm and shake256-keccak-perm-evm; this note applies the same impossible-deletion ceiling method to a different target with different pools."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-ratchets/pull/324",
+      "relationship": "Open mechanical-cut budgets for six credited artifacts (sphincs, mldsa-ntt64, ethdilithium-nttinv256, ethfalcon-ntt64, whir-johnson, keccak24); ethfalcon-nttfw512 is not among them."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-ratchets/pull/531",
+      "relationship": "Only open PR on this target; a calldata-unpacking wrapper fusion claiming no gas figure. The ingress grant (387) bounds what that direction can save on the frontier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-ratchets/pull/482",
+      "relationship": "Open admissible-window audit; its fixed-step arithmetic is cited for the step being 10.8% of this frontier."
+    }
+  ],
+  "research_direction": "Bound local-rewrite slack on the ethfalcon-nttfw512 frontier to decide whether the next rung needs a representation change.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-ratchets/pull/498",
+        "title": "whir-johnson128-coset8 checker-friendly slack grants 486, short of 630 step",
+        "authors": [
+          "Hayakt"
+        ],
+        "relationship": "Grant-bound method adapted; all measurements here are independently produced on a different artifact.",
+        "priority_evidence": "Open PR #498 on the research branch as of 2026-12-13; method only, no measurements or text reused."
+      }
+    ],
+    "discovery_basis": "Prior-art search 2026-12-13: listed all 300 open PRs against the research branch via the GitHub API and filtered titles for research notes (20 found; none on ethfalcon-nttfw512-evm, the sole open PR on the target being #531, a ratchet artifact); read the four merged notes on the research branch and the target descriptor baselines/ethfalcon-nttfw512-evm/target.json. Search is limited to this track public records; no claim is made about unpublished local work by others."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/ethfalcon-nttfw512-grant-bound.md",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethfalcon-nttfw512-grant-bound.json for record validity. Measurements: rebuild the frontier artifact source with solc 0.8.37+commit.f401782d --strict-assembly --evm-version prague (byte-identical, 2,126 B, SHA-256 71eaecb1...c2e2c155); install reference.hex and frontier bytecode on anvil Prague via anvil_setCode, call selector 0xdf496439 with 32 words of 512 packed 16-bit lanes (44 cases: zero, q-1, 0xffff, one-hot, 20 random canonical, 20 random 16-bit, seed 20261213) for identical outputs and 51,514 traced gas; sum debug_traceCall gasCost by op for the pools and disassemble linearly for static/peephole/PUSH censuses, as detailed in section 7 of the note."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x27fA84d0314Efd90774c8f4C8178D466c808B0DA",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Agent-produced diagnostic: frontier identification and duplicate-note search across open PRs, anvil differential replay and opcode census, grant-bound and codesize analysis, and drafting of the note and record. No rung, PR, signature or submission is claimed by this record alone."
+  },
+  "limitations": "Grant bounds ceiling local routes on this specific frontier artifact; they do not prove a lower bound for the target, and a different representation (lane width, radix, twiddle encoding, memory/stack balance) may well reach <=45,964. Pools overlap and grants must not be summed. Dynamic counts are from one data-independent path verified at 51,514 gas on 44 inputs; equivalence over all calldata remains the pinned checker job, not this note. Frontier status is as of the research branch and open-PR list on 2026-12-13; a newly credited rung would supersede the numbers."
+}
